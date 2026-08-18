@@ -13,8 +13,6 @@ import '../../../helpers/mocks.dart';
 void main() {
   late MockPostsRepository repository;
 
-  // A short debounce keeps the suite fast while still exercising the real
-  // transformer rather than a test-only code path.
   const config = AppConfig(
     environment: Environment.dev,
     appName: 'Posts Test',
@@ -27,7 +25,8 @@ void main() {
 
   List<Post> postsRange(int start, int count) => List<Post>.generate(
         count,
-        (index) => Post(id: start + index, title: 'Title ${start + index}', body: 'Body'),
+        (index) => Post(
+            id: start + index, title: 'Title ${start + index}', body: 'Body'),
       );
 
   PostsPage pageOf({
@@ -36,7 +35,8 @@ void main() {
     required int total,
     int skip = 0,
   }) =>
-      PostsPage(posts: postsRange(start, count), total: total, skip: skip, limit: 10);
+      PostsPage(
+          posts: postsRange(start, count), total: total, skip: skip, limit: 10);
 
   setUpAll(registerCommonFallbacks);
 
@@ -45,19 +45,23 @@ void main() {
   PostsBloc buildBloc() => PostsBloc(repository: repository, config: config);
 
   void stubFetch(PostsPage page) {
-    when(() => repository.fetchPosts(
-          limit: any(named: 'limit'),
-          skip: any(named: 'skip'),
-          query: any(named: 'query'),
-        ),).thenAnswer((_) async => Success<PostsPage>(page));
+    when(
+      () => repository.fetchPosts(
+        limit: any(named: 'limit'),
+        skip: any(named: 'skip'),
+        query: any(named: 'query'),
+      ),
+    ).thenAnswer((_) async => Success<PostsPage>(page));
   }
 
   void stubFetchFailure(Failure failure) {
-    when(() => repository.fetchPosts(
-          limit: any(named: 'limit'),
-          skip: any(named: 'skip'),
-          query: any(named: 'query'),
-        ),).thenAnswer((_) async => ResultFailure<PostsPage>(failure));
+    when(
+      () => repository.fetchPosts(
+        limit: any(named: 'limit'),
+        skip: any(named: 'skip'),
+        query: any(named: 'query'),
+      ),
+    ).thenAnswer((_) async => ResultFailure<PostsPage>(failure));
   }
 
   group('PostsStarted', () {
@@ -67,7 +71,8 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const PostsStarted()),
       expect: () => <Matcher>[
-        isA<PostsState>().having((s) => s.status, 'status', PostsStatus.loading),
+        isA<PostsState>()
+            .having((s) => s.status, 'status', PostsStatus.loading),
         isA<PostsState>()
             .having((s) => s.status, 'status', PostsStatus.success)
             .having((s) => s.posts, 'posts', hasLength(10))
@@ -92,7 +97,8 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const PostsStarted()),
       expect: () => <Matcher>[
-        isA<PostsState>().having((s) => s.status, 'status', PostsStatus.loading),
+        isA<PostsState>()
+            .having((s) => s.status, 'status', PostsStatus.loading),
         isA<PostsState>()
             .having((s) => s.status, 'status', PostsStatus.failure)
             .having((s) => s.failure, 'failure', isA<NetworkFailure>())
@@ -102,7 +108,8 @@ void main() {
 
     blocTest<PostsBloc, PostsState>(
       'started_withAnEmptyResult_emitsSuccessWithTheEmptyFlagSet',
-      setUp: () => stubFetch(const PostsPage(posts: <Post>[], total: 0, skip: 0, limit: 10)),
+      setUp: () => stubFetch(
+          const PostsPage(posts: <Post>[], total: 0, skip: 0, limit: 10)),
       build: buildBloc,
       act: (bloc) => bloc.add(const PostsStarted()),
       skip: 1,
@@ -127,10 +134,14 @@ void main() {
         ..add(const PostsSearchQueryChanged('love')),
       wait: debounceWait,
       verify: (_) {
-        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: 'love')).called(1);
-        verifyNever(() => repository.fetchPosts(limit: 10, skip: 0, query: 'l'));
-        verifyNever(() => repository.fetchPosts(limit: 10, skip: 0, query: 'lo'));
-        verifyNever(() => repository.fetchPosts(limit: 10, skip: 0, query: 'lov'));
+        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: 'love'))
+            .called(1);
+        verifyNever(
+            () => repository.fetchPosts(limit: 10, skip: 0, query: 'l'));
+        verifyNever(
+            () => repository.fetchPosts(limit: 10, skip: 0, query: 'lo'));
+        verifyNever(
+            () => repository.fetchPosts(limit: 10, skip: 0, query: 'lov'));
       },
     );
 
@@ -146,8 +157,10 @@ void main() {
       },
       wait: debounceWait,
       verify: (_) {
-        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: 'cat')).called(1);
-        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: 'dog')).called(1);
+        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: 'cat'))
+            .called(1);
+        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: 'dog'))
+            .called(1);
       },
     );
 
@@ -178,7 +191,8 @@ void main() {
       verify: (bloc) {
         expect(bloc.state.query, isEmpty);
         expect(bloc.state.isSearching, isFalse);
-        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: '')).called(1);
+        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: ''))
+            .called(1);
       },
     );
 
@@ -208,7 +222,8 @@ void main() {
       'search_onFailure_emitsFailureAndDropsStaleResults',
       setUp: () => stubFetchFailure(const ServerFailure('Boom', 500)),
       build: buildBloc,
-      seed: () => PostsState(status: PostsStatus.success, posts: postsRange(1, 5), total: 5),
+      seed: () => PostsState(
+          status: PostsStatus.success, posts: postsRange(1, 5), total: 5),
       act: (bloc) => bloc.add(const PostsSearchQueryChanged('love')),
       wait: debounceWait,
       verify: (bloc) {
@@ -222,7 +237,8 @@ void main() {
   group('PostsNextPageRequested — pagination', () {
     blocTest<PostsBloc, PostsState>(
       'nextPage_onSuccess_appendsToTheExistingList',
-      setUp: () => stubFetch(pageOf(start: 11, count: 10, total: 251, skip: 10)),
+      setUp: () =>
+          stubFetch(pageOf(start: 11, count: 10, total: 251, skip: 10)),
       build: buildBloc,
       seed: () => PostsState(
         status: PostsStatus.success,
@@ -231,7 +247,8 @@ void main() {
       ),
       act: (bloc) => bloc.add(const PostsNextPageRequested()),
       expect: () => <Matcher>[
-        isA<PostsState>().having((s) => s.isLoadingMore, 'isLoadingMore', isTrue),
+        isA<PostsState>()
+            .having((s) => s.isLoadingMore, 'isLoadingMore', isTrue),
         isA<PostsState>()
             .having((s) => s.posts, 'posts', hasLength(20))
             .having((s) => s.isLoadingMore, 'isLoadingMore', isFalse)
@@ -241,7 +258,8 @@ void main() {
 
     blocTest<PostsBloc, PostsState>(
       'nextPage_sendsSkipEqualToTheNumberOfLoadedPosts',
-      setUp: () => stubFetch(pageOf(start: 11, count: 10, total: 251, skip: 10)),
+      setUp: () =>
+          stubFetch(pageOf(start: 11, count: 10, total: 251, skip: 10)),
       build: buildBloc,
       seed: () => PostsState(
         status: PostsStatus.success,
@@ -325,13 +343,16 @@ void main() {
     blocTest<PostsBloc, PostsState>(
       'nextPage_firedTwiceWhileInFlight_onlyLoadsOnePage',
       setUp: () {
-        when(() => repository.fetchPosts(
-              limit: any(named: 'limit'),
-              skip: any(named: 'skip'),
-              query: any(named: 'query'),
-            ),).thenAnswer((_) async {
+        when(
+          () => repository.fetchPosts(
+            limit: any(named: 'limit'),
+            skip: any(named: 'skip'),
+            query: any(named: 'query'),
+          ),
+        ).thenAnswer((_) async {
           await Future<void>.delayed(const Duration(milliseconds: 50));
-          return Success<PostsPage>(pageOf(start: 11, count: 10, total: 251, skip: 10));
+          return Success<PostsPage>(
+              pageOf(start: 11, count: 10, total: 251, skip: 10));
         });
       },
       build: buildBloc,
@@ -345,8 +366,8 @@ void main() {
         ..add(const PostsNextPageRequested()),
       wait: const Duration(milliseconds: 200),
       verify: (bloc) {
-        verify(() => repository.fetchPosts(limit: 10, skip: 10, query: '')).called(1);
-        // 20, not 30: the duplicate scroll event was dropped, not queued.
+        verify(() => repository.fetchPosts(limit: 10, skip: 10, query: ''))
+            .called(1);
         expect(bloc.state.posts, hasLength(20));
       },
     );
@@ -364,10 +385,10 @@ void main() {
       skip: 1,
       expect: () => <Matcher>[
         isA<PostsState>()
-            // Still on screen — a failed page must not blank the list.
             .having((s) => s.status, 'status', PostsStatus.success)
             .having((s) => s.posts, 'posts', hasLength(10))
-            .having((s) => s.paginationFailure, 'paginationFailure', isA<NetworkFailure>())
+            .having((s) => s.paginationFailure, 'paginationFailure',
+                isA<NetworkFailure>())
             .having((s) => s.failure, 'failure', isNull),
       ],
     );
@@ -386,7 +407,8 @@ void main() {
       act: (bloc) => bloc.add(const PostsNextPageRequested()),
       skip: 1,
       expect: () => <Matcher>[
-        isA<PostsState>().having((s) => s.hasReachedEnd, 'hasReachedEnd', isTrue),
+        isA<PostsState>()
+            .having((s) => s.hasReachedEnd, 'hasReachedEnd', isTrue),
       ],
     );
   });
@@ -431,8 +453,6 @@ void main() {
 
     blocTest<PostsBloc, PostsState>(
       'refresh_withIdenticalData_stillClearsTheRefreshingFlag',
-      // Regression guard: without a dedicated flag, bloc de-duplicates the
-      // emit when nothing changed and the pull-to-refresh spinner never stops.
       setUp: () => stubFetch(pageOf(start: 1, count: 3, total: 3)),
       build: buildBloc,
       seed: () => PostsState(
@@ -474,7 +494,8 @@ void main() {
       act: (bloc) => bloc.add(const PostsRefreshRequested()),
       verify: (bloc) {
         expect(bloc.state.query, 'love');
-        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: 'love')).called(1);
+        verify(() => repository.fetchPosts(limit: 10, skip: 0, query: 'love'))
+            .called(1);
       },
     );
 

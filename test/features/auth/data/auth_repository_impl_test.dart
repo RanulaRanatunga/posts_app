@@ -46,9 +46,6 @@ void main() {
 
       expect(result, isA<Success<dynamic>>());
       expect(result.valueOrNull?.accessToken, 'access-token-123');
-
-      // Persistence is the part that makes login survive a restart, so assert
-      // it explicitly rather than trusting the happy-path return value.
       verify(() => local.cacheSession(session)).called(1);
     });
 
@@ -67,7 +64,6 @@ void main() {
     });
 
     test('login_onHttp400_returnsInvalidCredentialsFailure', () async {
-      // DummyJSON answers bad credentials with 400, not 401.
       stubLoginThrows(const ApiException('Invalid credentials', statusCode: 400));
 
       final result = await repository.login(username: 'nope', password: 'nope');
@@ -152,7 +148,6 @@ void main() {
     });
 
     test('restoreSession_withNothingStored_returnsSuccessWithNull', () async {
-      // Never having logged in is a normal state, not an error.
       when(() => local.readSession()).thenAnswer((_) async => null);
 
       final result = await repository.restoreSession();

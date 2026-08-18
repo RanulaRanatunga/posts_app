@@ -5,7 +5,6 @@ import 'package:posts_app/core/error/failures.dart';
 import 'package:posts_app/features/posts/data/models/post_model.dart';
 import 'package:posts_app/features/posts/data/models/posts_page_model.dart';
 import 'package:posts_app/features/posts/data/repositories/posts_repository_impl.dart';
-
 import '../../../helpers/fixtures.dart';
 import '../../../helpers/mocks.dart';
 

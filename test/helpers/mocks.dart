@@ -27,11 +27,6 @@ class MockPostsLocalDataSource extends Mock implements PostsLocalDataSource {}
 
 class MockPostsRepository extends Mock implements PostsRepository {}
 
-/// mocktail needs a fallback instance for every non-nullable custom type used
-/// with `any()` / `captureAny()`. Registering them all in one place keeps the
-/// suites from failing with an opaque `StateError` when a new matcher is added.
-///
-/// Safe to call from multiple `setUpAll`s — re-registering is a no-op overwrite.
 void registerCommonFallbacks() {
   registerFallbackValue('');
   registerFallbackValue(0);

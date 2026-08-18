@@ -1,5 +1,3 @@
-/// Payloads copied from real DummyJSON responses so the parsing tests are
-/// exercised against the shape the backend actually returns.
 abstract final class Fixtures {
   static Map<String, dynamic> loginResponse({
     String accessToken = 'access-token-123',

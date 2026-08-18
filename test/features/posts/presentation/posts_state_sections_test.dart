@@ -45,7 +45,6 @@ void main() {
     });
 
     test('featuredPosts_atExactlyTheThreshold_isSuppressed', () {
-      // Five posts would fill the carousel and leave "Recent Posts" empty.
       final state = stateWith(postCount: PostsState.featuredCount);
 
       expect(state.showsFeaturedSection, isFalse);
@@ -62,7 +61,6 @@ void main() {
     });
 
     test('featuredPosts_whileSearching_isSuppressed', () {
-      // Splitting matches across two sections makes results hard to scan.
       final state = stateWith(postCount: 20, query: 'love');
 
       expect(state.showsFeaturedSection, isFalse);
